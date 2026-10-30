@@ -5,11 +5,13 @@
   "description": "MediLink - Centralized Paperless Hospital Management System with 7 Unified Portals",
   "main": "server/index.js",
   "scripts": {
+    "start": "node server/index.js",
     "server": "node server/index.js",
     "client": "npm --prefix client run dev",
     "build": "npm --prefix client install && npm --prefix client run build",
     "vercel-build": "npm --prefix client install && npm --prefix client run build",
     "dev": "concurrently \"node server/index.js\" \"npm --prefix client run dev\"",
+    "db:seed": "node server/db/seedData.js",
     "install-all": "npm install && cd client && npm install"
   },
   "dependencies": {

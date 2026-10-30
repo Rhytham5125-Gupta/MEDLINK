@@ -24,10 +24,18 @@ if (isVercel && !fs.existsSync(dbFile) && fs.existsSync(bundledDbFile)) {
 let db;
 
 try {
-  db = new Database(dbFile);
-  db.pragma('journal_mode = WAL');
-  db.pragma('foreign_keys = ON');
-  console.log(`[Database] SQLite Database initialized at ${dbFile} (isVercel: ${isVercel})`);
+  db = new Database(dbFile, { timeout: 5000 });
+  
+  // Production-grade SQLite tuning for high concurrency & 1M+ records
+  db.pragma('journal_mode = WAL');       // Concurrent readers don't block writers
+  db.pragma('foreign_keys = ON');         // Relational integrity
+  db.pragma('synchronous = NORMAL');      // Faster flush to disk in WAL mode
+  db.pragma('cache_size = -64000');       // 64 MB memory page cache (default is 2 MB)
+  db.pragma('temp_store = MEMORY');       // In-memory sorting and temporary indices
+  db.pragma('mmap_size = 300000000');     // 300 MB memory-mapped I/O
+  db.pragma('busy_timeout = 5000');       // Queue concurrent writes instead of locking immediately
+  
+  console.log(`[Database] SQLite Engine initialized with high-performance WAL tuning at ${dbFile} (isVercel: ${isVercel})`);
 } catch (err) {
   console.error('[Database] Failed to open SQLite DB:', err);
   throw err;

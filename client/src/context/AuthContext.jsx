@@ -39,6 +39,29 @@ export function AuthProvider({ children }) {
     return data.user;
   };
 
+  const loginWithGoogle = async (googleData) => {
+    const res = await fetch('/api/auth/google', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(googleData)
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({ error: 'Google authentication failed' }));
+      throw new Error(err.error || 'Google authentication failed');
+    }
+
+    const data = await res.json();
+    setUser(data.user);
+    localStorage.setItem('medilink_user', JSON.stringify(data.user));
+    localStorage.setItem('medilink_token', data.token);
+    if (data.user.hospital_id) {
+      setActiveHospital(data.user.hospital_id);
+      localStorage.setItem('medilink_hospital', data.user.hospital_id);
+    }
+    return data.user;
+  };
+
   const logout = () => {
     setUser(null);
     localStorage.removeItem('medilink_user');
@@ -51,7 +74,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, activeHospital, setHospital }}>
+    <AuthContext.Provider value={{ user, login, loginWithGoogle, logout, activeHospital, setHospital }}>
       {children}
     </AuthContext.Provider>
   );

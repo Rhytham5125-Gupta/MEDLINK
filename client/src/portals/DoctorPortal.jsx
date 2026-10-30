@@ -399,10 +399,15 @@ export default function DoctorPortal({ activeHospital }) {
           {/* THE DIGITAL TABLET STYLUS PRESCRIPTION PAD (No tedious boxes to fill!) */}
           <StylusPrescriptionPad
             patient={activePatient}
+            appointment={activeAppointment}
             doctor={user}
             hospital={{ name: 'AIIMS (All India Institute of Medical Sciences)' }}
             onSavePrescription={handleSaveStylusPrescription}
             onCancel={() => setActiveTab('queue')}
+            onOpenHistory={() => {
+              setHistoryTargetUhid(activePatient.uhid);
+              setShowHistoryModal(true);
+            }}
             isSubmitting={isSubmittingConsult}
           />
         </div>

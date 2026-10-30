@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
+import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { initDatabase } from './db/database.js';
 import { seedDatabase } from './db/seedData.js';
@@ -24,15 +25,18 @@ const PORT = process.env.PORT || 5001;
 // Initialize Database & Seed
 try {
   initDatabase();
-  seedDatabase();
+  // Only auto-seed if not explicitly disabled and in development mode
+  if (process.env.NODE_ENV !== 'production' && process.env.AUTO_SEED !== 'false') {
+    seedDatabase();
+  }
 } catch (err) {
   console.error('[Startup] Database initialization error:', err);
 }
 
 // Middlewares
 app.use(cors());
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Serve uploaded files (lab reports, pdfs)
 app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
@@ -58,6 +62,19 @@ app.get('/api/health', (req, res) => {
     timestamp: new Date().toISOString()
   });
 });
+
+// Serve frontend production build if available (Render, Railway, Heroku, Docker, VPS)
+const clientDistPath = path.resolve(__dirname, '../client/dist');
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads')) {
+      return next();
+    }
+    res.sendFile(path.resolve(clientDistPath, 'index.html'));
+  });
+}
+
 
 if (!process.env.VERCEL) {
   app.listen(PORT, () => {

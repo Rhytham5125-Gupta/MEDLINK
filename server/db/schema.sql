@@ -234,3 +234,41 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     ip_address TEXT,
     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- ================================================================
+-- 13. PERFORMANCE & SCALABILITY INDEXES (Optimized for 1M+ Records)
+-- ================================================================
+
+-- Patient Registry Fast Lookups
+CREATE INDEX IF NOT EXISTS idx_patients_phone ON patients(phone);
+CREATE INDEX IF NOT EXISTS idx_patients_abha ON patients(abha_address);
+CREATE INDEX IF NOT EXISTS idx_patients_aadhaar ON patients(aadhaar_masked);
+CREATE INDEX IF NOT EXISTS idx_patients_created_at ON patients(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_patients_hospital ON patients(primary_hospital_id);
+
+-- Appointment & OPD Queue Optimization (Fast filter by hospital, date, status, doctor)
+CREATE INDEX IF NOT EXISTS idx_appointments_uhid ON appointments(uhid);
+CREATE INDEX IF NOT EXISTS idx_appointments_doctor ON appointments(doctor_id);
+CREATE INDEX IF NOT EXISTS idx_appointments_queue ON appointments(hospital_id, appointment_date, status, doctor_id);
+
+-- Medical Consultations & Longitudinal EHR Lookups
+CREATE INDEX IF NOT EXISTS idx_consultations_uhid ON consultations(uhid);
+CREATE INDEX IF NOT EXISTS idx_consultations_doctor ON consultations(doctor_id);
+CREATE INDEX IF NOT EXISTS idx_consultations_date ON consultations(consultation_date DESC);
+
+-- Prescriptions & Dispensing
+CREATE INDEX IF NOT EXISTS idx_prescriptions_uhid ON prescriptions(uhid);
+CREATE INDEX IF NOT EXISTS idx_prescriptions_status ON prescriptions(status);
+CREATE INDEX IF NOT EXISTS idx_prescription_items_rx ON prescription_items(prescription_id);
+
+-- Lab Diagnostic Orders & Reports
+CREATE INDEX IF NOT EXISTS idx_lab_orders_uhid ON lab_orders(uhid);
+CREATE INDEX IF NOT EXISTS idx_lab_orders_status ON lab_orders(status);
+CREATE INDEX IF NOT EXISTS idx_lab_reports_uhid ON lab_reports(uhid);
+CREATE INDEX IF NOT EXISTS idx_lab_reports_order ON lab_reports(lab_order_id);
+
+-- Pharmacy Inventory & Auditing
+CREATE INDEX IF NOT EXISTS idx_pharmacy_inventory_hosp ON pharmacy_inventory(hospital_id, medicine_name);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_uhid ON audit_logs(uhid);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
+

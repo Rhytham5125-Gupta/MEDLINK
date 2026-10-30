@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>MediLink - Software Engineering Test Cases (Doc: T_01)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 10mm 12mm;
+    }
+    body {
+      font-family: 'Times New Roman', Times, Georgia, serif;
+      color: #000;
+      background: #f1f5f9;
+      margin: 0;
+      padding: 20px;
+      line-height: 1.25;
+    }
+    .print-bar {
+      max-width: 850px;
+      margin: 0 auto 15px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-family: system-ui, sans-serif;
+    }
+    .print-btn {
+      background: #0891b2;
+      color: white;
+      border: none;
+      padding: 7px 16px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .page-container {
+      max-width: 850px;
+      margin: 0 auto 25px auto;
+      background: #fff;
+      padding: 20px 30px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      box-sizing: border-box;
+      page-break-after: always;
+      break-after: page;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5pt;
+      margin-bottom: 12px;
+    }
+    .doc-title {
+      text-align: center;
+      font-size: 17pt;
+      font-weight: bold;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+    .subtitle {
+      font-size: 11.5pt;
+      font-weight: normal;
+    }
+    
+    /* Boxed Template Styling */
+    .tc-box {
+      border: 1px solid #000;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      font-size: 9.5pt;
+    }
+    .grid-header {
+      display: grid;
+      grid-template-columns: 1fr 1fr 100px;
+      row-gap: 3px;
+    }
+    .grid-row-full {
+      grid-column: 1 / -1;
+      margin-top: 3px;
+    }
+    .field-label {
+      font-weight: bold;
+    }
+    .field-value {
+      color: #00008b;
+    }
+
+    .section-title {
+      font-weight: bold;
+      text-decoration: underline;
+      margin-bottom: 3px;
+      display: block;
+    }
+
+    /* Steps Table */
+    table.tc-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      margin-bottom: 8px;
+      font-size: 9pt;
+      page-break-inside: avoid;
+    }
+    table.tc-table th, table.tc-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      vertical-align: top;
+      line-height: 1.2;
+    }
+    table.tc-table th {
+      background-color: #e2e8f0;
+      font-weight: bold;
+      text-align: left;
+    }
+    table.tc-table th.center, table.tc-table td.center {
+      text-align: center;
+    }
+
+    .post-box {
+      border: 1px solid #000;
+      padding: 6px 10px;
+      font-size: 9.5pt;
+      margin-bottom: 8px;
+      page-break-inside: avoid;
+    }
+    .post-box ol {
+      margin: 3px 0 0 18px;
+      padding: 0;
+    }
+    .post-box li {
+      margin-bottom: 2px;
+    }
+
+    .test-notes {
+      font-size: 9pt;
+      margin-top: 4px;
+      color: #334155;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .print-bar {
+        display: none;
+      }
+      .page-container {
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="print-bar">
+    <div>
+      <strong>MediLink Healthcare Platform</strong> — Software Engineering Test Case Specification (Doc: T_01)
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- COVER PAGE -->
+  <div class="page-container" style="text-align: center; padding-top: 120px; padding-bottom: 180px;">
+    <div style="font-size: 14pt; margin-bottom: 80px;">Software Engineering – Dr Ghazy Assassa Methodology</div>
+    
+    <h1 style="font-size: 32pt; margin-bottom: 15px;">Software Engineering</h1>
+    <h2 style="font-size: 24pt; font-weight: normal; margin-bottom: 40px;">Test Case Template and Examples</h2>
+    <div style="font-size: 16pt; color: #0369a1; font-weight: bold; margin-bottom: 100px;">
+      Project: MediLink — Centralized Nationwide Paperless Hospital Ecosystem
+    </div>
+
+    <div style="font-size: 12pt; text-align: center; line-height: 1.8;">
+      <strong>Standard Reference:</strong> Doc: T_01 Test Case Template<br>
+      <strong>Release:</strong> v1.0.0 (ABDM Aligned Architecture)<br>
+      <strong>Date:</strong> 30/10/2026
+    </div>
+  </div>
+
+  <!-- TEST CASE 1: SIMPLE TEST - TABLET PAD & QUICK STAMPS -->
+  <div class="page-container">
+    <div class="page-header">
+      <span>Software Engineering – MediLink QA</span>
+      <span>Page 2 of 6</span>
+    </div>
+
+    <div class="doc-title">
+      Test Case Example 1 (Simple Test)<br>
+      <span class="subtitle">Doctor Digital Tablet Stylus Pad & Quick Stamp Sizing</span>
+    </div>
+
+    <div class="tc-box">
+      <div class="grid-header">
+        <div><span class="field-label">Test Case #:</span> <span class="field-value">3.1</span></div>
+        <div><span class="field-label">Test Case Name:</span> <span class="field-value">Tablet Full Screen & Quick Stamps</span></div>
+        <div><span class="field-label">Page:</span> <span class="field-value">1 of 1</span></div>
+
+        <div><span class="field-label">System:</span> <span class="field-value">MediLink</span></div>
+        <div><span class="field-label">Subsystem:</span> <span class="field-value">Doctor Consultation (`/doctor`)</span></div>
+        <div></div>
+
+        <div><span class="field-label">Designed by:</span> <span class="field-value">QA Team</span></div>
+        <div><span class="field-label">Design Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div><span class="field-label">Executed by:</span> <span class="field-value">Doctor Tester</span></div>
+        <div><span class="field-label">Execution Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div class="grid-row-full">
+          <span class="field-label">Short Description:</span> <span class="field-value">Test the Doctor tablet pad launching in full screen mode and quick prescription stamps printing at correct 15px font.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-box">
+      <span class="section-title">Pre-conditions</span>
+      1. Doctor Dr. Rajesh Sharma is authenticated and logged in at <code>http://localhost:3000/doctor</code>.<br>
+      2. Patient Rahul Sharma (UHID: 91-4521-8890-1234, Token: OPD-GEN-101) is active in the OPD Waiting Queue.<br>
+      3. Stylus prescription pad component is initialized.
+    </div>
+
+    <table class="tc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;" class="center">Step</th>
+          <th style="width: 250px;">Action</th>
+          <th>Expected System Response</th>
+          <th style="width: 65px;" class="center">Pass/Fail</th>
+          <th style="width: 100px;">Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td>Click the 'Open Tablet Pad' button for Rahul Sharma</td>
+          <td>The system opens the tablet prescription pad in Full Screen mode (100vw x 100vh) with patient details and lined paper canvas.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td>Click '+ Tab Dolo 650mg 1-0-1 (After Food) x 5 days'</td>
+          <td>The system displays readable 15px text with bullet on Line 1 of the lined paper pad.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td>Click '+ Cap Augmentin 625mg 1-0-1 (After Food) x 5 days'</td>
+          <td>The system displays readable 15px text on Line 2 directly under Line 1.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td>Click 'Undo (2)' button</td>
+          <td>The system removes Line 2 stamp and restores canvas to Line 1 state.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">5</td>
+          <td>Click 'Windowed' toggle button</td>
+          <td>The system switches view to embedded mode and button updates to 'Full Screen'.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">6</td>
+          <td>Check post-condition 1</td>
+          <td>Canvas preserves high-resolution ink and stamp state.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="post-box">
+      <span class="section-title">Post-conditions</span>
+      <ol>
+        <li>The digital prescription pad canvas contains crisp high-resolution pixel data.</li>
+        <li>Full screen and windowed toggles preserve drawing state without resetting.</li>
+      </ol>
+    </div>
+
+    <div class="test-notes">
+      Test happy path<br>
+      Test viewport scaling and undo stack integrity
+    </div>
+  </div>
+
+  <!-- TEST CASE 2: COMPLEX TEST - DOCTOR CLINICAL CONSULTATION -->
+  <div class="page-container">
+    <div class="page-header">
+      <span>Software Engineering – MediLink QA</span>
+      <span>Page 3 of 6</span>
+    </div>
+
+    <div class="doc-title">
+      Test Case Example 2 (Complex Test)<br>
+      <span class="subtitle">Doctor Inking, Allergy Alert, History Inspection & Finalize Rx</span>
+    </div>
+
+    <div class="tc-box">
+      <div class="grid-header">
+        <div><span class="field-label">Test Case #:</span> <span class="field-value">3.2</span></div>
+        <div><span class="field-label">Test Case Name:</span> <span class="field-value">Stylus Inking, Allergy Alert & E-Rx</span></div>
+        <div><span class="field-label">Page:</span> <span class="field-value">1 of 1</span></div>
+
+        <div><span class="field-label">System:</span> <span class="field-value">MediLink</span></div>
+        <div><span class="field-label">Subsystem:</span> <span class="field-value">Doctor Consultation (`/doctor`)</span></div>
+        <div></div>
+
+        <div><span class="field-label">Designed by:</span> <span class="field-value">QA Team</span></div>
+        <div><span class="field-label">Design Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div><span class="field-label">Executed by:</span> <span class="field-value">Clinical QA</span></div>
+        <div><span class="field-label">Execution Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div class="grid-row-full">
+          <span class="field-label">Short Description:</span> <span class="field-value">Test comprehensive clinical consultation: allergy warning display, non-destructive historical record review, freehand stylus inking, and digital prescription issuance.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-box">
+      <span class="section-title">Pre-conditions</span>
+      1. Doctor Dr. Rajesh Sharma is in Full Screen tablet pad for patient Rahul Sharma (UHID: 91-4521-8890-1234).<br>
+      2. Patient has documented allergy: 'Penicillin (Causes rash)'.<br>
+      3. Patient has previous diagnostic lab reports and consultations in database.
+    </div>
+
+    <table class="tc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;" class="center">Step</th>
+          <th style="width: 250px;">Action</th>
+          <th>Expected System Response</th>
+          <th style="width: 65px;" class="center">Pass/Fail</th>
+          <th style="width: 100px;">Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td>Inspect tablet top header bar</td>
+          <td>The system prominently displays bright red badge: '⚠️ Allergy Alert: Penicillin (Causes rash)'.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td>Click 'Check Previous Reports' button</td>
+          <td>The system opens Patient History Modal showing historical reports and past prescriptions over the consultation view.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td>Click 'Close' on history modal</td>
+          <td>The modal closes; the doctor tablet pad and any drawn canvas content remain completely intact.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td>Select 'Doctor Navy Blue' color and write clinical notes with mouse/stylus</td>
+          <td>The system renders smooth, pressure-sensitive navy blue strokes on the ruled lines.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">5</td>
+          <td>Click 'Highlighter' tool and highlight advice</td>
+          <td>The system renders a semi-transparent yellow highlight stroke over the writing without hiding text.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">6</td>
+          <td>Click 'Eraser' tool and swipe an unwanted mark</td>
+          <td>The system cleanly erases the touched portion of the stroke.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">7</td>
+          <td>Click 'Finalize & Issue Stylus Prescription'</td>
+          <td>The system exports Base64 image, creates prescription via API, marks appointment Completed, and returns to queue.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">8</td>
+          <td>Check post-conditions 1, 2, 3</td>
+          <td>Prescription record saved; patient queue updated.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="post-box">
+      <span class="section-title">Post-conditions</span>
+      <ol>
+        <li>The handwritten image data is permanently saved in the <code>prescriptions</code> table.</li>
+        <li>The patient's appointment status is updated to 'Completed'.</li>
+        <li>The prescription is immediately accessible in the Pharmacy and Patient Locker portals.</li>
+      </ol>
+    </div>
+
+    <div class="test-notes">
+      Test happy path<br>
+      Test also modal overlay non-destructive state persistence
+    </div>
+  </div>
+
+  <!-- TEST CASE 3: CITIZEN REGISTRATION & UHID -->
+  <div class="page-container">
+    <div class="page-header">
+      <span>Software Engineering – MediLink QA</span>
+      <span>Page 4 of 6</span>
+    </div>
+
+    <div class="doc-title">
+      Test Case Example 3 (Simple Test)<br>
+      <span class="subtitle">Citizen Registration & 14-Digit ABHA / UHID Issuance</span>
+    </div>
+
+    <div class="tc-box">
+      <div class="grid-header">
+        <div><span class="field-label">Test Case #:</span> <span class="field-value">2.1</span></div>
+        <div><span class="field-label">Test Case Name:</span> <span class="field-value">Citizen Registration & UHID</span></div>
+        <div><span class="field-label">Page:</span> <span class="field-value">1 of 1</span></div>
+
+        <div><span class="field-label">System:</span> <span class="field-value">MediLink</span></div>
+        <div><span class="field-label">Subsystem:</span> <span class="field-value">Reception Desk (`/reception`)</span></div>
+        <div></div>
+
+        <div><span class="field-label">Designed by:</span> <span class="field-value">QA Team</span></div>
+        <div><span class="field-label">Design Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div><span class="field-label">Executed by:</span> <span class="field-value">Front Desk QA</span></div>
+        <div><span class="field-label">Execution Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div class="grid-row-full">
+          <span class="field-label">Short Description:</span> <span class="field-value">Verify receptionist can register a new citizen, generate a unique 14-digit UHID conforming to ABDM standards, and generate a QR Health Card.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-box">
+      <span class="section-title">Pre-conditions</span>
+      1. Receptionist is logged in at <code>http://localhost:3000/reception</code>.<br>
+      2. Citizen provides demographic info (Full Name: 'Amit Kumar', DOB: 1992-05-14, Phone: '+91 98765 43210').<br>
+      3. System displays the 'New Patient Registration' form.
+    </div>
+
+    <table class="tc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;" class="center">Step</th>
+          <th style="width: 250px;">Action</th>
+          <th>Expected System Response</th>
+          <th style="width: 65px;" class="center">Pass/Fail</th>
+          <th style="width: 100px;">Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td>Enter demographic data into registration form fields</td>
+          <td>The system validates inputs and automatically calculates age (32 yrs).</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td>Enter Allergies: 'Sulfa drugs, Dust'</td>
+          <td>The system tags alert in red text formatting.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td>Click 'Generate UHID & Register Citizen' button</td>
+          <td>The system generates 14-digit UHID formatted as <code>91-XXXX-XXXX-XXXX</code> and displays success dialog.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td>Click 'View Digital ABHA Health Card'</td>
+          <td>The system renders official ABHA Health Card with QR Code and Barcode ready for print.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">5</td>
+          <td>Check post-condition 1</td>
+          <td>New patient committed to database.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="post-box">
+      <span class="section-title">Post-conditions</span>
+      <ol>
+        <li>New record is inserted into <code>patients</code> table with generated UHID.</li>
+        <li>Citizen is searchable across all 7 MediLink portals nationwide.</li>
+      </ol>
+    </div>
+
+    <div class="test-notes">
+      Test happy path<br>
+      Test ABDM 14-digit formatting rules
+    </div>
+  </div>
+
+  <!-- TEST CASE 4: PHARMACY DISPENSATION -->
+  <div class="page-container">
+    <div class="page-header">
+      <span>Software Engineering – MediLink QA</span>
+      <span>Page 5 of 6</span>
+    </div>
+
+    <div class="doc-title">
+      Test Case Example 4 (Simple Test)<br>
+      <span class="subtitle">Pharmacy Paperless Drug Dispensation by UHID</span>
+    </div>
+
+    <div class="tc-box">
+      <div class="grid-header">
+        <div><span class="field-label">Test Case #:</span> <span class="field-value">5.1</span></div>
+        <div><span class="field-label">Test Case Name:</span> <span class="field-value">Pharmacy Prescription Dispensation</span></div>
+        <div><span class="field-label">Page:</span> <span class="field-value">1 of 1</span></div>
+
+        <div><span class="field-label">System:</span> <span class="field-value">MediLink</span></div>
+        <div><span class="field-label">Subsystem:</span> <span class="field-value">Medical Store / Pharmacy (`/pharmacy`)</span></div>
+        <div></div>
+
+        <div><span class="field-label">Designed by:</span> <span class="field-value">QA Team</span></div>
+        <div><span class="field-label">Design Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div><span class="field-label">Executed by:</span> <span class="field-value">Pharmacist QA</span></div>
+        <div><span class="field-label">Execution Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div class="grid-row-full">
+          <span class="field-label">Short Description:</span> <span class="field-value">Verify pharmacist can search active prescriptions by Patient UHID, inspect doctor handwritten tablet drawing, and digitally dispense medication.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-box">
+      <span class="section-title">Pre-conditions</span>
+      1. Pharmacist is logged in at <code>http://localhost:3000/pharmacy</code>.<br>
+      2. Patient Rahul Sharma has an active prescription issued by Dr. Rajesh Sharma.<br>
+      3. Pharmacy has available stock of prescribed items.
+    </div>
+
+    <table class="tc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;" class="center">Step</th>
+          <th style="width: 250px;">Action</th>
+          <th>Expected System Response</th>
+          <th style="width: 65px;" class="center">Pass/Fail</th>
+          <th style="width: 100px;">Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td>Enter UHID '91-4521-8890-1234' in prescription search bar</td>
+          <td>The system retrieves active prescription with Patient Name, Doctor Name, and Date.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td>Click 'Inspect Doctor Prescription' button</td>
+          <td>The system displays prescription modal rendering the doctor's digitally inked stylus drawing.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td>Click 'Dispense Prescription' button</td>
+          <td>The system sends API request, marks status as 'Dispensed', and decrements pharmacy stock inventory.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td>Check post-condition 1</td>
+          <td>Prescription dispense status updated in database.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="post-box">
+      <span class="section-title">Post-conditions</span>
+      <ol>
+        <li>Prescription record marked with <code>dispense_status = 'Dispensed'</code> and dispensing timestamp.</li>
+        <li>Stock balance updated in <code>medicines_inventory</code> table.</li>
+      </ol>
+    </div>
+
+    <div class="test-notes">
+      Test happy path<br>
+      Test paperless verification
+    </div>
+  </div>
+
+  <!-- TEST CASE 5: END-TO-END CONTINUUM OF CARE -->
+  <div class="page-container">
+    <div class="page-header">
+      <span>Software Engineering – MediLink QA</span>
+      <span>Page 6 of 6</span>
+    </div>
+
+    <div class="doc-title">
+      Test Case Example 5 (Complex Integration Test)<br>
+      <span class="subtitle">End-to-End Paperless Continuum of Care Workflow</span>
+    </div>
+
+    <div class="tc-box">
+      <div class="grid-header">
+        <div><span class="field-label">Test Case #:</span> <span class="field-value">7.1</span></div>
+        <div><span class="field-label">Test Case Name:</span> <span class="field-value">End-to-End Continuum of Care</span></div>
+        <div><span class="field-label">Page:</span> <span class="field-value">1 of 1</span></div>
+
+        <div><span class="field-label">System:</span> <span class="field-value">MediLink</span></div>
+        <div><span class="field-label">Subsystem:</span> <span class="field-value">Cross-Portal Ecosystem</span></div>
+        <div></div>
+
+        <div><span class="field-label">Designed by:</span> <span class="field-value">QA Team</span></div>
+        <div><span class="field-label">Design Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div><span class="field-label">Executed by:</span> <span class="field-value">Lead QA Engineer</span></div>
+        <div><span class="field-label">Execution Date:</span> <span class="field-value">30/10/2026</span></div>
+        <div></div>
+
+        <div class="grid-row-full">
+          <span class="field-label">Short Description:</span> <span class="field-value">Validate complete paperless patient care cycle across Reception ➔ Doctor Tablet ➔ Lab Orders ➔ Online Review ➔ Pharmacy ➔ Patient Locker.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tc-box">
+      <span class="section-title">Pre-conditions</span>
+      1. All 7 MediLink portals are operational.<br>
+      2. AIIMS hospital database is seeded with doctor Dr. Rajesh Sharma.<br>
+      3. Test patient 'Vikram Malhotra' arrives at counter.
+    </div>
+
+    <table class="tc-table">
+      <thead>
+        <tr>
+          <th style="width: 40px;" class="center">Step</th>
+          <th style="width: 250px;">Action</th>
+          <th>Expected System Response</th>
+          <th style="width: 65px;" class="center">Pass/Fail</th>
+          <th style="width: 100px;">Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="center">1</td>
+          <td>[Reception] Register Vikram Malhotra and allot Emergency OPD Token</td>
+          <td>The system creates UHID <code>91-6677-8899-0011</code> and token <code>OPD-GEN-105</code>.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">2</td>
+          <td>[Doctor] Open tablet pad, click quick stamps, sign, and issue prescription</td>
+          <td>The system saves digital inking, issues e-prescription, and orders CBC lab test.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">3</td>
+          <td>[Laboratory] Lookup UHID, collect sample, and publish verified test results</td>
+          <td>The system syncs results to cloud and notifies doctor immediately.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">4</td>
+          <td>[Doctor] Check 'Online Lab Reviews' tab and submit clinical advice</td>
+          <td>The system records online advice without requiring paper report transfer.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">5</td>
+          <td>[Pharmacy] Search UHID and dispense prescribed drugs</td>
+          <td>The system dispenses drugs digitally and decrements stock.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">6</td>
+          <td>[Patient] Log into Patient Locker with UHID</td>
+          <td>The system renders health card, stylus prescription, and lab report timeline.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+        <tr>
+          <td class="center">7</td>
+          <td>Check post-conditions 1 to 3</td>
+          <td>All continuum records committed with unified audit trail.</td>
+          <td class="center">Pass</td>
+          <td>Verified</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="post-box">
+      <span class="section-title">Post-conditions</span>
+      <ol>
+        <li>Zero paper documents created or exchanged across the entire continuum of care.</li>
+        <li>Audit trail entries recorded in <code>audit_logs</code> table for every phase.</li>
+        <li>Patient health record unified under single 14-digit UHID accessible nationwide.</li>
+      </ol>
+    </div>
+
+    <div class="test-notes">
+      Test complete longitudinal integration happy path<br>
+      Test multi-user concurrency and audit logging
+    </div>
+  </div>
+
+</body>
+</html>
