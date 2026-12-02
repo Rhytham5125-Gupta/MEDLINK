@@ -9,6 +9,7 @@ import {
   FlaskConical, 
   Building, 
   Globe, 
+  HeartHandshake,
   ArrowRight, 
   ShieldCheck, 
   Lock, 
@@ -77,6 +78,17 @@ const PORTAL_ROLES = [
     badge: 'Pathology & Imaging',
     sampleEmail: 'lab.aiims@medilink.in',
     desc: 'Fetch prescribed lab orders by patient UHID, enter test values, and publish verified reports.'
+  },
+  {
+    role: 'nurse',
+    name: 'Nurse / Assistant Desk',
+    subtitle: 'Treatments Done & Instant Billing',
+    path: '/nurse',
+    icon: HeartHandshake,
+    color: '#e11d48',
+    badge: 'Nursing & Ward Billing',
+    sampleEmail: 'nurse.aiims@medilink.in',
+    desc: 'Push treatments performed and generate itemized bills directly so patients pay via UPI/Card without waiting.'
   },
   {
     role: 'hospital_admin',
@@ -233,11 +245,16 @@ export default function LoginPage() {
   };
 
   const fillSampleCredentials = (cred) => {
-    if (selectedRole === 'patient') {
+    setSelectedRole(cred.role);
+    setErrorMsg('');
+    if (cred.role === 'patient') {
       setUhid(cred.sampleUhid || '91-4521-8890-1234');
+      setEmail('');
+      setPassword('');
     } else {
       setEmail(cred.sampleEmail || '');
       setPassword('password123');
+      setUhid('');
     }
     setShowCredentialsHelp(false);
   };

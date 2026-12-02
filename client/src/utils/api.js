@@ -99,6 +99,10 @@ export const apiPharmacy = {
   dispense: (data) => fetchJson('/pharmacy/dispense', {
     method: 'POST',
     body: JSON.stringify(data)
+  }),
+  addStock: (data) => fetchJson('/pharmacy/inventory/add', {
+    method: 'POST',
+    body: JSON.stringify(data)
   })
 };
 
@@ -124,4 +128,29 @@ export const apiSuperAdmin = {
     const query = new URLSearchParams(params).toString();
     return fetchJson(`/super-admin/registry${query ? `?${query}` : ''}`);
   }
+};
+
+// Nursing Treatments & Razorpay Billing API
+export const apiBilling = {
+  getBills: (params = {}) => {
+    const query = new URLSearchParams(params).toString();
+    return fetchJson(`/billing/bills${query ? `?${query}` : ''}`);
+  },
+  createBill: (data) => fetchJson('/billing/bills', {
+    method: 'POST',
+    body: JSON.stringify(data)
+  }),
+  markPaid: (billId, payment_method, actor_id) => fetchJson(`/billing/bills/${billId}/mark-paid`, {
+    method: 'PATCH',
+    body: JSON.stringify({ payment_method, actor_id })
+  }),
+  getRazorpayConfig: () => fetchJson('/billing/razorpay-config'),
+  createRazorpayOrder: (bill_id) => fetchJson('/billing/razorpay/create-order', {
+    method: 'POST',
+    body: JSON.stringify({ bill_id })
+  }),
+  verifyRazorpayPayment: (payload) => fetchJson('/billing/razorpay/verify', {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
 };

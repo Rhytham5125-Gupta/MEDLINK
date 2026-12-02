@@ -20,6 +20,7 @@ export default function Navbar({ hospitals = [] }) {
       case 'patient': return { label: 'Patient (ABHA)', bg: '#10b981' };
       case 'pharmacy': return { label: 'Medical Store', bg: '#f59e0b' };
       case 'laboratory': return { label: 'Lab Pathologist', bg: '#8b5cf6' };
+      case 'nurse': return { label: 'Nurse / Assistant', bg: '#e11d48' };
       case 'hospital_admin': return { label: 'Hospital Admin', bg: '#6366f1' };
       case 'super_admin': return { label: 'Company Super Admin', bg: '#0891b2' };
       default: return { label: 'Staff', bg: '#64748b' };

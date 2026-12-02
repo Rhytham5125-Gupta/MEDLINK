@@ -22,8 +22,9 @@ import PatientHistoryModal from '../components/PatientHistoryModal';
 import PrescriptionModal from '../components/PrescriptionModal';
 import LabReportModal from '../components/LabReportModal';
 
-export default function DoctorPortal({ activeHospital }) {
-  const { user, logout } = useAuth();
+export default function DoctorPortal({ activeHospital: propHospital }) {
+  const { user, logout, activeHospital: authHospital } = useAuth();
+  const activeHospital = propHospital || authHospital || 'hosp-1';
   const doctorId = user?.id || 'user-doc-1';
 
   const [activeTab, setActiveTab] = useState('queue'); // 'queue', 'consult', 'online_reports'
@@ -492,12 +493,18 @@ export default function DoctorPortal({ activeHospital }) {
                         )}
                       </td>
                       <td>
-                        <button
-                          onClick={() => setSelectedReportForReview(order)}
-                          className="btn btn-primary btn-sm"
-                        >
-                          <MessageSquare size={14} /> View & Advise Online
-                        </button>
+                        {order.report_id ? (
+                          <button
+                            onClick={() => setSelectedReportForReview(order)}
+                            className="btn btn-primary btn-sm"
+                          >
+                            <MessageSquare size={14} /> View & Advise Online
+                          </button>
+                        ) : (
+                          <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+                            Awaiting Lab Upload
+                          </span>
+                        )}
                       </td>
                     </tr>
                   ))

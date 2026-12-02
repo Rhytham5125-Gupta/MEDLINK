@@ -1,8 +1,93 @@
 import db from './database.js';
 
+export function ensureNurseAndBillingSeeded() {
+  // Ensure Nurse/Assistant demo user exists even on previously seeded DBs
+  db.prepare(`
+    INSERT OR IGNORE INTO users (id, hospital_id, name, email, phone, role, specialization, qualification, reg_number, opd_room)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    'user-nurse-1',
+    'hosp-1',
+    'Sister Meera Nair',
+    'nurse.aiims@medilink.in',
+    '+91 98666 77889',
+    'nurse',
+    'OPD Nursing & Treatment Billing',
+    'B.Sc Nursing, GNM',
+    'INC-2014-66210',
+    'Nursing Station A'
+  );
+
+  // Seed initial treatment bills if none exist yet
+  const existingBills = db.prepare('SELECT count(*) as count FROM patient_bills').get();
+  if (existingBills.count === 0) {
+    const insertBill = db.prepare(`
+      INSERT INTO patient_bills (
+        id, bill_number, uhid, hospital_id, nurse_id, appointment_id,
+        treatments_summary, items_json, nursing_notes,
+        subtotal, discount, total_amount, status, payment_method, razorpay_order_id, razorpay_payment_id, paid_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+
+    const rahulItems = JSON.stringify([
+      { name: 'OPD Specialist Consultation', category: 'Consultation', qty: 1, unit_price: 500, total: 500 },
+      { name: 'Vitals & Emergency Triage Monitoring', category: 'Nursing Care', qty: 1, unit_price: 150, total: 150 },
+      { name: 'IV Cannulation & Normal Saline Infusion', category: 'Procedure', qty: 1, unit_price: 450, total: 450 },
+      { name: 'Antipyretic IM/IV Injection Administration', category: 'Medication Care', qty: 1, unit_price: 180, total: 180 }
+    ]);
+
+    insertBill.run(
+      'bill-101',
+      'BILL-ML-2026-101',
+      '91-4521-8890-1234',
+      'hosp-1',
+      'user-nurse-1',
+      'apt-101',
+      'OPD Consultation, Vitals Triage, IV Fluid Infusion, Injection Administration',
+      rahulItems,
+      'Patient stabilized after IV antipyretic and hydration. Ready for digital UPI/Card settlement.',
+      1280,
+      80,
+      1200,
+      'Pending',
+      null,
+      null,
+      null,
+      null
+    );
+
+    const priyaItems = JSON.stringify([
+      { name: 'OPD Specialist Consultation', category: 'Consultation', qty: 1, unit_price: 500, total: 500 },
+      { name: 'Nebulization Therapy (Salbutamol + Budesonide)', category: 'Respiratory Care', qty: 2, unit_price: 250, total: 500 },
+      { name: 'Pulse Oximetry & Peak Flow Monitoring', category: 'Nursing Care', qty: 1, unit_price: 150, total: 150 }
+    ]);
+
+    insertBill.run(
+      'bill-102',
+      'BILL-ML-2026-102',
+      '91-7890-3412-5678',
+      'hosp-1',
+      'user-nurse-1',
+      'apt-102',
+      'OPD Consultation, Nebulization Therapy (x2), Respiratory Vitals Monitoring',
+      priyaItems,
+      'Bronchospasm relieved post 2 nebulization cycles. Patient paid via UPI.',
+      1150,
+      0,
+      1150,
+      'Paid',
+      'Razorpay UPI',
+      'order_rzp_test_seed102',
+      'pay_rzp_test_seed102',
+      new Date().toISOString()
+    );
+  }
+}
+
 export function seedDatabase() {
   const existingHospitals = db.prepare('SELECT count(*) as count FROM hospitals').get();
   if (existingHospitals.count > 0) {
+    ensureNurseAndBillingSeeded();
     console.log('[Seed] Database already seeded. Skipping initial seed.');
     return;
   }
@@ -38,6 +123,7 @@ export function seedDatabase() {
     ['user-rec-1', 'hosp-1', 'Priya Verma', 'reception.aiims@medilink.in', '+91 98222 33445', 'reception', 'Front Desk Officer', 'B.Sc Healthcare Admin', 'REC-001', 'Counter 1'],
     ['user-lab-1', 'hosp-1', 'Dr. Vikram Rao', 'lab.aiims@medilink.in', '+91 98333 44556', 'laboratory', 'Pathology & Diagnostics', 'MD Pathology', 'PATH-4482', 'Central Diagnostic Wing'],
     ['user-pharma-1', 'hosp-1', 'Amit Patel', 'pharmacy.aiims@medilink.in', '+91 98444 55667', 'pharmacy', 'Chief Pharmacist', 'B.Pharm, M.Pharm', 'PHARM-8821', 'Pharmacy Counter A'],
+    ['user-nurse-1', 'hosp-1', 'Sister Meera Nair', 'nurse.aiims@medilink.in', '+91 98666 77889', 'nurse', 'OPD Nursing & Treatment Billing', 'B.Sc Nursing, GNM', 'INC-2014-66210', 'Nursing Station A'],
     ['user-admin-1', 'hosp-1', 'Dr. Sanjeev Kapoor', 'admin.aiims@medilink.in', '+91 98555 66778', 'hospital_admin', 'Medical Superintendent', 'MBBS, MHA', 'MS-0091', 'Admin Block A'],
     ['user-super-1', null, 'Neha Gupta', 'superadmin@medilink.in', '+91 99999 00000', 'super_admin', 'National Systems Director', 'B.Tech, M.Tech AI', 'HQ-001', 'MediLink National Command']
   ];
@@ -258,5 +344,6 @@ export function seedDatabase() {
     insertStock.run(...s);
   }
 
+  ensureNurseAndBillingSeeded();
   console.log('[Seed] Database successfully seeded with full Indian healthcare ecosystem data!');
 }

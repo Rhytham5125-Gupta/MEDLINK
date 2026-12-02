@@ -272,3 +272,33 @@ CREATE INDEX IF NOT EXISTS idx_pharmacy_inventory_hosp ON pharmacy_inventory(hos
 CREATE INDEX IF NOT EXISTS idx_audit_logs_uhid ON audit_logs(uhid);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp DESC);
 
+-- 14. NURSING TREATMENTS & PATIENT BILLING (Nurse/Assistant Desk + Razorpay UPI/Card)
+CREATE TABLE IF NOT EXISTS patient_bills (
+    id TEXT PRIMARY KEY,
+    bill_number TEXT UNIQUE NOT NULL,
+    uhid TEXT NOT NULL,
+    hospital_id TEXT NOT NULL,
+    nurse_id TEXT,
+    appointment_id TEXT,
+    treatments_summary TEXT NOT NULL,
+    items_json TEXT NOT NULL,
+    nursing_notes TEXT,
+    subtotal REAL NOT NULL,
+    discount REAL DEFAULT 0,
+    total_amount REAL NOT NULL,
+    status TEXT DEFAULT 'Pending', -- 'Pending', 'Paid'
+    payment_method TEXT,
+    razorpay_order_id TEXT,
+    razorpay_payment_id TEXT,
+    razorpay_signature TEXT,
+    paid_at TIMESTAMP,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (uhid) REFERENCES patients(uhid),
+    FOREIGN KEY (hospital_id) REFERENCES hospitals(id),
+    FOREIGN KEY (nurse_id) REFERENCES users(id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_patient_bills_uhid ON patient_bills(uhid);
+CREATE INDEX IF NOT EXISTS idx_patient_bills_status ON patient_bills(status);
+CREATE INDEX IF NOT EXISTS idx_patient_bills_hospital ON patient_bills(hospital_id, created_at DESC);
+

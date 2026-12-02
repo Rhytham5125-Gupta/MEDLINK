@@ -6,7 +6,8 @@ import {
   Pill, 
   FlaskConical, 
   Building, 
-  Globe 
+  Globe,
+  HeartHandshake
 } from 'lucide-react';
 
 export const PORTALS = [
@@ -46,15 +47,22 @@ export const PORTALS = [
     color: '#8b5cf6'
   },
   {
+    id: 'nurse',
+    name: '6. Nurse / Billing',
+    subtitle: 'Treatments & Instant Bills',
+    icon: HeartHandshake,
+    color: '#e11d48'
+  },
+  {
     id: 'hospital_admin',
-    name: '6. Hospital Admin',
+    name: '7. Hospital Admin',
     subtitle: 'Staff, Beds & Hospital KPIs',
     icon: Building,
     color: '#6366f1'
   },
   {
     id: 'super_admin',
-    name: '7. Company Admin',
+    name: '8. Company Admin',
     subtitle: 'Pan-India Central Hub & SaaS',
     icon: Globe,
     color: '#0891b2'

@@ -26,7 +26,7 @@ const DEFAULT_CBC_PARAMS = [
 ];
 
 export default function LaboratoryPortal({ activeHospital: propHospital }) {
-  const { activeHospital: authHospital } = useAuth();
+  const { user, activeHospital: authHospital } = useAuth();
   const activeHospital = propHospital || authHospital || 'hosp-1';
 
   const [activeTab, setActiveTab] = useState('uhid_search'); // 'uhid_search', 'all_orders', 'upload_form'
@@ -136,11 +136,11 @@ export default function LaboratoryPortal({ activeHospital: propHospital }) {
       const formData = new FormData();
       formData.append('lab_order_id', selectedOrder.id);
       formData.append('uhid', selectedOrder.uhid);
-      formData.append('technician_id', 'user-lab-1');
+      formData.append('technician_id', user?.id || 'user-lab-1');
       formData.append('report_title', reportTitle);
       formData.append('findings_summary', findingsSummary);
       formData.append('parameters_json', JSON.stringify(parameters));
-      formData.append('verified_by', 'Dr. Vikram Rao, MD (Pathology)');
+      formData.append('verified_by', user?.name || 'Dr. Vikram Rao, MD (Pathology)');
       if (selectedFile) {
         formData.append('attachment', selectedFile);
       }

@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import path from 'path';
@@ -15,6 +16,7 @@ import labRouter from './routes/lab.js';
 import pharmacyRouter from './routes/pharmacy.js';
 import hospitalAdminRouter from './routes/hospitalAdmin.js';
 import superAdminRouter from './routes/superAdmin.js';
+import billingRouter from './routes/billing.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -25,8 +27,8 @@ const PORT = process.env.PORT || 5001;
 // Initialize Database & Seed
 try {
   initDatabase();
-  // Only auto-seed if not explicitly disabled and in development mode
-  if (process.env.NODE_ENV !== 'production' && process.env.AUTO_SEED !== 'false') {
+  // Seed automatically whenever database is empty unless explicitly disabled
+  if (process.env.AUTO_SEED !== 'false') {
     seedDatabase();
   }
 } catch (err) {
@@ -38,7 +40,11 @@ app.use(cors());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Serve uploaded files (lab reports, pdfs)
+// Serve uploaded files (lab reports, pdfs) from /tmp/uploads on Vercel and local uploads dir
+const isVercel = process.env.VERCEL === '1' || process.env.VERCEL === 'true' || !!process.env.AWS_LAMBDA_FUNCTION_NAME;
+if (isVercel) {
+  app.use('/uploads', express.static('/tmp/uploads'));
+}
 app.use('/uploads', express.static(path.resolve(__dirname, 'uploads')));
 
 // API Routes for all 7 Portals
@@ -51,6 +57,7 @@ app.use('/api/lab', labRouter);
 app.use('/api/pharmacy', pharmacyRouter);
 app.use('/api/hospital-admin', hospitalAdminRouter);
 app.use('/api/super-admin', superAdminRouter);
+app.use('/api/billing', billingRouter);
 
 // Health Check API
 app.get('/api/health', (req, res) => {

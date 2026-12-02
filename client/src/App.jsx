@@ -11,6 +11,7 @@ import DoctorPortal from './portals/DoctorPortal';
 import PatientPortal from './portals/PatientPortal';
 import PharmacyPortal from './portals/PharmacyPortal';
 import LaboratoryPortal from './portals/LaboratoryPortal';
+import NursePortal from './portals/NursePortal';
 import HospitalAdminPortal from './portals/HospitalAdminPortal';
 import CompanyAdminPortal from './portals/CompanyAdminPortal';
 
@@ -131,7 +132,17 @@ export default function App() {
               } 
             />
 
-            {/* 6. Dedicated Hospital Admin Web Page */}
+            {/* 6. Dedicated Nurse / Assistant Treatment & Billing Portal */}
+            <Route
+              path="/nurse"
+              element={
+                <ProtectedRoute allowedRole="nurse" portalName="Nurse & Assistant Billing">
+                  <NursePortal />
+                </ProtectedRoute>
+              }
+            />
+
+            {/* 7. Dedicated Hospital Admin Web Page */}
             <Route 
               path="/hospital-admin" 
               element={

@@ -10,13 +10,18 @@ import {
   Printer, 
   QrCode, 
   Calendar,
-  AlertTriangle
+  AlertTriangle,
+  Receipt,
+  Smartphone,
+  CheckCircle2
 } from 'lucide-react';
 import { apiPatients } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import HealthCardModal from '../components/HealthCardModal';
 import PrescriptionModal from '../components/PrescriptionModal';
 import LabReportModal from '../components/LabReportModal';
+import BillReceiptModal from '../components/BillReceiptModal';
+import RazorpayCheckoutModal from '../components/RazorpayCheckoutModal';
 
 export default function PatientPortal({ activeHospital: propHospital }) {
   const { user, activeHospital: authHospital } = useAuth();
@@ -30,6 +35,15 @@ export default function PatientPortal({ activeHospital: propHospital }) {
   const [showHealthCard, setShowHealthCard] = useState(false);
   const [selectedRx, setSelectedRx] = useState(null);
   const [selectedLabReport, setSelectedLabReport] = useState(null);
+  const [selectedBillForPay, setSelectedBillForPay] = useState(null);
+  const [selectedBillForReceipt, setSelectedBillForReceipt] = useState(null);
+  const [paymentToast, setPaymentToast] = useState('');
+
+  useEffect(() => {
+    if (user?.uhid) {
+      setActiveUhid(user.uhid);
+    }
+  }, [user?.uhid]);
 
   useEffect(() => {
     loadPatientProfile(activeUhid);
@@ -76,6 +90,11 @@ export default function PatientPortal({ activeHospital: propHospital }) {
             onChange={(e) => setActiveUhid(e.target.value)}
             style={{ fontWeight: 600, width: 'auto' }}
           >
+            {user?.uhid && !['91-4521-8890-1234', '91-7890-3412-5678', '91-2309-8812-9901'].includes(user.uhid) && (
+              <option value={user.uhid}>
+                {user.name} (UHID: {user.uhid})
+              </option>
+            )}
             <option value="91-4521-8890-1234">Rahul Sharma (UHID: 91-4521-8890-1234)</option>
             <option value="91-7890-3412-5678">Priya Nair (UHID: 91-7890-3412-5678)</option>
             <option value="91-2309-8812-9901">Kavita Patel (UHID: 91-2309-8812-9901)</option>
@@ -131,6 +150,126 @@ export default function PatientPortal({ activeHospital: propHospital }) {
                 View & Print National Health Card
               </button>
             </div>
+          </div>
+
+          {paymentToast && (
+            <div style={{
+              padding: '0.85rem 1.15rem',
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              borderRadius: '10px',
+              color: '#065f46',
+              fontWeight: 700,
+              display: 'flex',
+              alignItems: 'center',
+              gap: '0.5rem'
+            }}>
+              <CheckCircle2 size={18} />
+              <span>{paymentToast}</span>
+            </div>
+          )}
+
+          {/* Hospital Treatment Bills & Razorpay UPI / Card Payment Gateway */}
+          <div className="card" style={{ borderLeft: '4px solid #0891b2' }}>
+            <div className="card-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem' }}>
+                <Receipt size={19} color="var(--primary)" />
+                <div>
+                  <h3 style={{ fontSize: '1.1rem', margin: 0 }}>
+                    Treatment Bills & Instant Payments (UPI / Card via Razorpay)
+                  </h3>
+                  <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', margin: 0 }}>
+                    Skip the reception billing queue — pay bills pushed by your nurse directly online
+                  </p>
+                </div>
+              </div>
+              {patientData.bills?.some(b => b.status === 'Pending') && (
+                <span className="badge badge-warning" style={{ fontWeight: 700 }}>
+                  {patientData.bills.filter(b => b.status === 'Pending').length} Pending Payment
+                </span>
+              )}
+            </div>
+
+            {patientData.bills && patientData.bills.length > 0 ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                {patientData.bills.map(bill => {
+                  const isPaid = bill.status === 'Paid';
+                  return (
+                    <div
+                      key={bill.id}
+                      style={{
+                        padding: '1rem 1.15rem',
+                        borderRadius: 'var(--radius-sm)',
+                        border: isPaid ? '1px solid #bbf7d0' : '1.5px solid #fed7aa',
+                        background: isPaid ? '#f0fdf4' : '#fffbeb',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: '1rem'
+                      }}
+                    >
+                      <div style={{ flex: 1, minWidth: '240px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', flexWrap: 'wrap' }}>
+                          <strong style={{ fontFamily: 'monospace', fontSize: '0.92rem' }}>{bill.bill_number}</strong>
+                          <span className={`badge ${isPaid ? 'badge-success' : 'badge-warning'}`}>
+                            {isPaid ? 'Paid' : 'Payment Due'}
+                          </span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                            {bill.hospital_name || 'AIIMS'} • Nurse: {bill.nurse_name || 'Nursing Station'}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.85rem', fontWeight: 600, marginTop: '0.35rem', color: '#0f172a' }}>
+                          {bill.treatments_summary}
+                        </div>
+                        {bill.nursing_notes && (
+                          <div style={{ fontSize: '0.77rem', color: '#475569', marginTop: '0.2rem' }}>
+                            Notes: {bill.nursing_notes}
+                          </div>
+                        )}
+                        {isPaid && bill.razorpay_payment_id && (
+                          <div style={{ fontSize: '0.73rem', color: '#047857', fontFamily: 'monospace', marginTop: '0.25rem' }}>
+                            {bill.payment_method} • Ref: {bill.razorpay_payment_id}
+                          </div>
+                        )}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+                        <div style={{ textAlign: 'right' }}>
+                          <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                            {isPaid ? 'Paid Amount' : 'Total Due'}
+                          </div>
+                          <div style={{ fontSize: '1.25rem', fontWeight: 800, color: '#0f172a' }}>
+                            ₹{Number(bill.total_amount).toFixed(2)}
+                          </div>
+                        </div>
+
+                        {!isPaid ? (
+                          <button
+                            onClick={() => setSelectedBillForPay(bill)}
+                            className="btn btn-primary"
+                            style={{ background: '#072654', borderColor: '#072654', fontWeight: 700 }}
+                          >
+                            <Smartphone size={15} /> Pay with UPI / Card
+                          </button>
+                        ) : (
+                          <button
+                            onClick={() => setSelectedBillForReceipt(bill)}
+                            className="btn btn-secondary btn-sm"
+                          >
+                            <Receipt size={14} /> View Receipt
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <p style={{ color: 'var(--text-muted)', fontSize: '0.85rem', margin: 0 }}>
+                No treatment bills generated yet. Bills pushed by your nurse will appear here for instant UPI/Card payment.
+              </p>
+            )}
           </div>
 
           {/* Active Appointments / Live Queue Tracker */}
@@ -333,6 +472,30 @@ export default function PatientPortal({ activeHospital: propHospital }) {
           report={selectedLabReport}
           currentRole="patient"
           onClose={() => setSelectedLabReport(null)}
+        />
+      )}
+
+      {/* Razorpay Test Checkout Modal */}
+      {selectedBillForPay && (
+        <RazorpayCheckoutModal
+          bill={selectedBillForPay}
+          patient={patientData}
+          onClose={() => setSelectedBillForPay(null)}
+          onPaymentSuccess={(paidBill) => {
+            setSelectedBillForPay(null);
+            setSelectedBillForReceipt(paidBill);
+            setPaymentToast(`Payment successful for ${paidBill.bill_number} (Ref: ${paidBill.razorpay_payment_id})`);
+            loadPatientProfile(activeUhid);
+            setTimeout(() => setPaymentToast(''), 6000);
+          }}
+        />
+      )}
+
+      {/* Printable Bill / Receipt Modal */}
+      {selectedBillForReceipt && (
+        <BillReceiptModal
+          bill={selectedBillForReceipt}
+          onClose={() => setSelectedBillForReceipt(null)}
         />
       )}
     </div>

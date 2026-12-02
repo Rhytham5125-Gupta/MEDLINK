@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { X, Printer, FlaskConical, CheckCircle, AlertCircle, MessageSquare, Send, ShieldCheck } from 'lucide-react';
 import { apiLab } from '../utils/api';
+import { useAuth } from '../context/AuthContext';
 
 export default function LabReportModal({ report, onClose, onReviewSubmitted, currentRole = 'doctor' }) {
   if (!report) return null;
 
+  const { user } = useAuth();
   const [remarks, setRemarks] = useState(report.doctor_remarks || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [successMsg, setSuccessMsg] = useState('');
@@ -26,7 +28,7 @@ export default function LabReportModal({ report, onClose, onReviewSubmitted, cur
 
     try {
       setIsSubmitting(true);
-      await apiLab.submitReview(report.report_id || report.id, 'user-doc-1', remarks);
+      await apiLab.submitReview(report.report_id || report.id, user?.id || 'user-doc-1', remarks);
       setSuccessMsg('Online doctor consultation remarks saved and synced with patient record!');
       if (onReviewSubmitted) onReviewSubmitted();
     } catch (err) {
@@ -216,8 +218,8 @@ export default function LabReportModal({ report, onClose, onReviewSubmitted, cur
               </p>
             )}
 
-            {/* Doctor Review Form */}
-            {(currentRole === 'doctor' || currentRole === 'hospital_admin') && (
+            {/* Doctor Review Form (only when an uploaded report exists) */}
+            {(currentRole === 'doctor' || currentRole === 'hospital_admin') && (report.report_id || report.report_title) && (
               <form onSubmit={handleDoctorSubmitReview} style={{ marginTop: '0.85rem' }} className="no-print">
                 <label style={{ fontSize: '0.78rem', fontWeight: 600, color: '#334155', display: 'block', marginBottom: '0.35rem' }}>
                   Write Online Consultation Advice on this Report:

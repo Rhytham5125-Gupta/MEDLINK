@@ -15,7 +15,7 @@ import { useAuth } from '../context/AuthContext';
 import PrescriptionModal from '../components/PrescriptionModal';
 
 export default function PharmacyPortal({ activeHospital: propHospital }) {
-  const { activeHospital: authHospital } = useAuth();
+  const { user, activeHospital: authHospital } = useAuth();
   const activeHospital = propHospital || authHospital || 'hosp-1';
 
   const [activeTab, setActiveTab] = useState('prescriptions'); // 'prescriptions', 'inventory', 'add_stock'
@@ -98,7 +98,7 @@ export default function PharmacyPortal({ activeHospital: propHospital }) {
         prescription_id: rx.id,
         uhid: rx.uhid,
         hospital_id: activeHospital,
-        pharmacist_id: 'user-pharma-1',
+        pharmacist_id: user?.id || 'user-pharma-1',
         items_dispensed: itemsToDispense,
         payment_mode: 'Cash / Free Scheme'
       });
@@ -117,12 +117,7 @@ export default function PharmacyPortal({ activeHospital: propHospital }) {
   const handleAddStock = async (e) => {
     e.preventDefault();
     try {
-      const res = await fetch('/api/pharmacy/inventory/add', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...newStock, hospital_id: activeHospital })
-      });
-      if (!res.ok) throw new Error('Failed to add stock');
+      await apiPharmacy.addStock({ ...newStock, hospital_id: activeHospital });
       alert('Stock successfully added!');
       loadInventory();
       setActiveTab('inventory');

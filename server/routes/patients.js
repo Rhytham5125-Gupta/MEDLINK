@@ -94,12 +94,32 @@ router.get('/:uhid', (req, res) => {
       ORDER BY lo.ordered_at DESC
     `).all(uhid);
 
+    // Treatment bills & Razorpay payment status
+    const bills = db.prepare(`
+      SELECT b.*, h.name as hospital_name, h.address as hospital_address, h.contact_phone as hospital_phone,
+             u.name as nurse_name, u.opd_room as nursing_station
+      FROM patient_bills b
+      LEFT JOIN hospitals h ON b.hospital_id = h.id
+      LEFT JOIN users u ON b.nurse_id = u.id
+      WHERE b.uhid = ?
+      ORDER BY b.created_at DESC
+    `).all(uhid).map(b => {
+      let items = [];
+      try {
+        items = b.items_json ? JSON.parse(b.items_json) : [];
+      } catch {
+        items = [];
+      }
+      return { ...b, items };
+    });
+
     res.json({
       ...patient,
       appointments,
       consultations,
       prescriptions: fullPrescriptions,
-      labOrders
+      labOrders,
+      bills
     });
   } catch (err) {
     console.error('Error fetching patient details:', err);
