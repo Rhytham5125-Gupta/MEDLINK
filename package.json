@@ -15,12 +15,14 @@
     "install-all": "npm install && cd client && npm install"
   },
   "dependencies": {
-    "express": "^4.19.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
+    "express": "^4.19.2",
     "multer": "^1.4.5-lts.1",
-    "better-sqlite3": "^11.8.1",
     "pg": "^8.11.5"
+  },
+  "engines": {
+    "node": "22.x"
   },
   "devDependencies": {
     "concurrently": "^8.2.2"

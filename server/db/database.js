@@ -1,4 +1,4 @@
-import Database from 'better-sqlite3';
+import { DatabaseSync } from 'node:sqlite';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
@@ -21,21 +21,80 @@ if (isVercel && !fs.existsSync(dbFile) && fs.existsSync(bundledDbFile)) {
   }
 }
 
+function normalizeParams(params) {
+  return params.map(p => {
+    if (p === undefined) return null;
+    if (typeof p === 'boolean') return p ? 1 : 0;
+    return p;
+  });
+}
+
+function createCompatDb(rawDb) {
+  let txDepth = 0;
+
+  return {
+    exec(sql) {
+      return rawDb.exec(sql);
+    },
+    pragma(statement) {
+      return rawDb.prepare(`PRAGMA ${statement}`).all().map(r => ({ ...r }));
+    },
+    prepare(sql) {
+      const stmt = rawDb.prepare(sql);
+      return {
+        get(...params) {
+          const row = stmt.get(...normalizeParams(params));
+          return row ? { ...row } : undefined;
+        },
+        all(...params) {
+          return stmt.all(...normalizeParams(params)).map(r => ({ ...r }));
+        },
+        run(...params) {
+          return stmt.run(...normalizeParams(params));
+        }
+      };
+    },
+    transaction(fn) {
+      return (...args) => {
+        const isOuter = txDepth === 0;
+        const savepoint = `sp_${txDepth}`;
+        txDepth += 1;
+        rawDb.exec(isOuter ? 'BEGIN IMMEDIATE' : `SAVEPOINT ${savepoint}`);
+        try {
+          const result = fn(...args);
+          rawDb.exec(isOuter ? 'COMMIT' : `RELEASE SAVEPOINT ${savepoint}`);
+          return result;
+        } catch (err) {
+          try {
+            rawDb.exec(isOuter ? 'ROLLBACK' : `ROLLBACK TO SAVEPOINT ${savepoint}`);
+          } catch {
+            // Ignore rollback errors
+          }
+          throw err;
+        } finally {
+          txDepth -= 1;
+        }
+      };
+    }
+  };
+}
+
+let rawDb;
 let db;
 
 try {
-  db = new Database(dbFile, { timeout: 5000 });
-  
+  rawDb = new DatabaseSync(dbFile);
+  db = createCompatDb(rawDb);
+
   // Production-grade SQLite tuning for high concurrency & 1M+ records
-  db.pragma('journal_mode = WAL');       // Concurrent readers don't block writers
-  db.pragma('foreign_keys = ON');         // Relational integrity
-  db.pragma('synchronous = NORMAL');      // Faster flush to disk in WAL mode
-  db.pragma('cache_size = -64000');       // 64 MB memory page cache (default is 2 MB)
-  db.pragma('temp_store = MEMORY');       // In-memory sorting and temporary indices
-  db.pragma('mmap_size = 300000000');     // 300 MB memory-mapped I/O
-  db.pragma('busy_timeout = 5000');       // Queue concurrent writes instead of locking immediately
-  
-  console.log(`[Database] SQLite Engine initialized with high-performance WAL tuning at ${dbFile} (isVercel: ${isVercel})`);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.pragma('synchronous = NORMAL');
+  db.pragma('cache_size = -64000');
+  db.pragma('temp_store = MEMORY');
+  db.pragma('busy_timeout = 5000');
+
+  console.log(`[Database] Built-in node:sqlite Engine initialized at ${dbFile} (isVercel: ${isVercel})`);
 } catch (err) {
   console.error('[Database] Failed to open SQLite DB:', err);
   throw err;
@@ -45,23 +104,12 @@ try {
 export function initDatabase() {
   const schemaPath = path.resolve(__dirname, 'schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
-
-  // Split and run statements
-  const statements = schemaSql
-    .split(';')
-    .map(stmt => stmt.trim())
-    .filter(stmt => stmt.length > 0);
-
-  db.transaction(() => {
-    for (const stmt of statements) {
-      db.prepare(stmt).run();
-    }
-  })();
+  db.exec(schemaSql);
 
   // Migration for doctor stylus / handwritten prescription canvas
   try {
     db.prepare('ALTER TABLE prescriptions ADD COLUMN handwritten_image_data TEXT').run();
-  } catch (e) {
+  } catch {
     // Column already exists
   }
 
